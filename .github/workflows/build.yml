@@ -11,8 +11,7 @@ jobs:
         run: |
           unzip "questbear-mod (1).zip" -d extracted
           cd extracted
-          if [ -d "questbear-mod" ]; then cd questbear-mod; fi
-          mv * .. 2>/dev/null || true
+          if [ -d "questbear-mod" ]; then mv questbear-mod/* . && rmdir questbear-mod; fi
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -24,7 +23,7 @@ jobs:
           gradle-version: '8.8'
       - name: Build with Gradle
         run: |
-          if [ -d "extracted/questbear-mod" ]; then cd extracted/questbear-mod; elif [ -d "extracted" ]; then cd extracted; fi
+          cd extracted
           gradle build --no-daemon
           mkdir -p "$GITHUB_WORKSPACE/ready"
           find "$GITHUB_WORKSPACE" -name "*.jar" -exec cp {} "$GITHUB_WORKSPACE/ready/" \;
