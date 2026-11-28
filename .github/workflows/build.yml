@@ -1,0 +1,33 @@
+name: Build Mod
+
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack ZIP
+        run: |
+          unzip "questbear-mod (1).zip" -d extracted
+          cd extracted
+          if [ -d "questbear-mod" ]; then cd questbear-mod; fi
+          mv * .. 2>/dev/null || true
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+      - name: Build with Gradle
+        run: |
+          if [ -d "extracted/questbear-mod" ]; then cd extracted/questbear-mod; elif [ -d "extracted" ]; then cd extracted; fi
+          gradle build --no-daemon
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: compiled-mod
+          path: "**/build/libs/*.jar"
