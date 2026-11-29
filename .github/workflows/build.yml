@@ -10,8 +10,6 @@ jobs:
       - name: Unpack ZIP
         run: |
           unzip -o "*.zip" -d extracted 2>/dev/null || unzip -o ".*.zip" -d extracted
-          cd extracted
-          if [ -d "questbear-mod" ]; then mv questbear-mod/* . && rmdir questbear-mod; fi
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -23,7 +21,8 @@ jobs:
           gradle-version: '9.5.0'
       - name: Build with Gradle
         run: |
-          cd extracted
+          PROJECT_DIR=$(find extracted -name "build.gradle" -o -name "build.gradle.kts" | head -n 1 | xargs dirname)
+          cd "$PROJECT_DIR"
           gradle build --no-daemon
           mkdir -p "$GITHUB_WORKSPACE/ready"
           find "$GITHUB_WORKSPACE" -name "*.jar" -exec cp {} "$GITHUB_WORKSPACE/ready/" \;
