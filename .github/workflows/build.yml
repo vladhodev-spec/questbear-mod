@@ -9,7 +9,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Unpack ZIP
         run: |
-          unzip "questbear-mod (1).zip" -d extracted
+          unzip -o "*.zip" -d extracted 2>/dev/null || unzip -o ".*.zip" -d extracted
           cd extracted
           if [ -d "questbear-mod" ]; then mv questbear-mod/* . && rmdir questbear-mod; fi
       - name: Set up Java
